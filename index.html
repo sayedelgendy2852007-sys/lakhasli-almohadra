@@ -1355,9 +1355,17 @@ function renderCards(data){
 
 /* الخريطة الذهنية */
 var mapState = { scale: 1, x: 0, y: 0, tree: null, collapsed: {} };
+/* ملحوظة: عنصر SVG يعيش داخل map-inner، فمسح inner.textContent كان يحذفه من الصفحة
+   ويجعل layoutMap ينهار على null قبل إظهار النتائج. نمسح العقد فقط ونبقي SVG. */
+function clearMapNodes(inner, svg){
+  Array.prototype.slice.call(inner.children).forEach(function(c){
+    if(c !== svg) inner.removeChild(c);
+  });
+  if(svg) svg.textContent = "";
+}
 function buildMap(data){
   var canvas = $("map-canvas"), inner = $("map-inner"), svg = $("map-svg");
-  inner.textContent = ""; svg.textContent = "";
+  clearMapNodes(inner, svg);
   var tree = buildMindmap(data);
   mapState.tree = tree; mapState.collapsed = {}; mapState.scale = 1; mapState.x = 0; mapState.y = 0;
   if(!tree || tree.children.length === 0){
@@ -1372,7 +1380,7 @@ function applyMapTransform(){
 }
 function layoutMap(){
   var canvas = $("map-canvas"), inner = $("map-inner"), svg = $("map-svg");
-  inner.textContent = ""; svg.textContent = "";
+  clearMapNodes(inner, svg);
   var tree = mapState.tree;
   if(!tree) return;
   var w = canvas.clientWidth || 340, h = canvas.clientHeight || 460;
